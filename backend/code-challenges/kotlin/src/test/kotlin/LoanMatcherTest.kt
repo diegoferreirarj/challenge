@@ -3,15 +3,73 @@ import org.junit.jupiter.api.Test
 
 class LoanMatcherTest {
 
+    private fun loanTypesOf(customer: Customer) = LoanMatcher(customer).loans().map { it.type }
+
     @Test
-    internal fun `returns personal loan when customer income is under 3000`() {
-        val customer = Customer(3000)
-        val loanMatcher = LoanMatcher(customer)
-        val availableLoans: List<Loan> = loanMatcher.loans()
+    internal fun `low income under 30 in SP gets personal and collateralized`() {
+        val customer = Customer(3000, 29, "SP")
+        val types = loanTypesOf(customer)
 
-        assertThat(availableLoans.size).isEqualTo(1)
+        assertThat(types).containsExactlyInAnyOrder(LoanType.PERSONAL, LoanType.COLLATERALIZED)
+    }
 
-        assertThat(availableLoans.stream().findFirst().isPresent).isTrue
-        assertThat(availableLoans[0].type()).isEqualTo("EMPRESTIMO_PESSOAL")
+    @Test
+    internal fun `low income age 30 in SP gets only personal`() {
+        val customer = Customer(3000, 30, "SP")
+        val types = loanTypesOf(customer)
+
+        assertThat(types).containsExactlyInAnyOrder(LoanType.PERSONAL)
+    }
+
+    @Test
+    internal fun `middle income in SP gets personal and collateralized`() {
+        val customer = Customer(3500, 40, "SP")
+        val types = loanTypesOf(customer)
+
+        assertThat(types).containsExactlyInAnyOrder(LoanType.PERSONAL, LoanType.COLLATERALIZED)
+    }
+
+    @Test
+    internal fun `middle income not in SP gets only personal`() {
+        val customer = Customer(3500, 40, "RJ")
+        val types = loanTypesOf(customer)
+
+        assertThat(types).containsExactlyInAnyOrder(LoanType.PERSONAL)
+    }
+
+    @Test
+    internal fun `high income under 30 gets all loans`() {
+        val customer = Customer(5000, 29, "MG")
+        val types = loanTypesOf(customer)
+
+        assertThat(types).containsExactlyInAnyOrder(
+            LoanType.PERSONAL,
+            LoanType.COLLATERALIZED,
+            LoanType.PAYROLL
+        )
+    }
+
+    @Test
+    internal fun `high income over 30 not SP gets personal and payroll`() {
+        val customer = Customer(5000, 35, "MG")
+        val types = loanTypesOf(customer)
+
+        assertThat(types).containsExactlyInAnyOrder(LoanType.PERSONAL, LoanType.PAYROLL)
+    }
+
+    @Test
+    internal fun `income just above 3000 under 30 not SP gets only personal`() {
+        val customer = Customer(3001, 29, "MG")
+        val types = loanTypesOf(customer)
+
+        assertThat(types).containsExactlyInAnyOrder(LoanType.PERSONAL)
+    }
+
+    @Test
+    internal fun `debug eligibility for sample customer`() {
+        val customer = Customer(3500, 40, "SP")
+        LoanType.values().forEach {
+            println("${it.name} eligible = ${it.isEligible(customer)}")
+        }
     }
 }

@@ -1,1 +1,4 @@
-data class Loan(val type: LoanType)
+data class Loan(
+    val customer: String,
+    val loans: List<LoanType> = emptyList()
+)

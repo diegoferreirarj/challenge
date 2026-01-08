@@ -1,7 +1,4 @@
-data class Loan(val type: String) {
-
-    fun type(): String {
-        return this.type
-    }
-
-}
+data class Loan(
+    val customer: String,
+    val loans: List<LoanType> = emptyList()
+)
